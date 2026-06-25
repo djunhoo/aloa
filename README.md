@@ -15,10 +15,7 @@
 
 ## 📺 데모
 
-<!-- TODO: ⌘⇧5 로 5~8초 녹화 → GIF 변환 후 아래 경로에 배치 -->
 ![aloa 데모](docs/demo.gif)
-
-> 데모 GIF는 준비 중입니다. (`docs/demo.gif`)
 
 ---
 
