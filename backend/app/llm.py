@@ -6,7 +6,7 @@ from google.genai import types
 from . import rag
 from .tools import get_character_info
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 _client = None
 
 
@@ -23,10 +23,16 @@ SYSTEM = (
 )
 
 
-def answer(question: str) -> str:
+def answer(question: str, history: list[tuple[str, str]] | None = None) -> str:
     contexts = rag.search(question, k=3)
     ctx_text = "\n\n".join(contexts) if contexts else "(관련 자료 없음)"
-    prompt = f"[참고자료]\n{ctx_text}\n\n[질문]\n{question}"
+
+    hist_text = ""
+    if history:
+        lines = [f"{'사용자' if r == 'user' else 'aloa'}: {c}" for r, c in history[-6:]]
+        hist_text = "[이전 대화]\n" + "\n".join(lines) + "\n\n"
+
+    prompt = f"[참고자료]\n{ctx_text}\n\n{hist_text}[질문]\n{question}"
 
     resp = _get_client().models.generate_content(
         model=MODEL,

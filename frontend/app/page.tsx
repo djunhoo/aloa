@@ -15,7 +15,19 @@ export default function Home() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [convId, setConvId] = useState<string | null>(null);
+  const clientId = useRef<string>("");
   const endRef = useRef<HTMLDivElement>(null);
+
+  // 로그인 없이 브라우저별 식별 — localStorage에 익명 client_id 저장
+  useEffect(() => {
+    let cid = localStorage.getItem("aloa_client_id");
+    if (!cid) {
+      cid = crypto.randomUUID();
+      localStorage.setItem("aloa_client_id", cid);
+    }
+    clientId.current = cid;
+  }, []);
 
   useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [msgs, loading]);
 
@@ -28,9 +40,14 @@ export default function Home() {
       const r = await fetch(`${API}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({
+          message,
+          conversation_id: convId,
+          client_id: clientId.current,
+        }),
       });
       const d = await r.json();
+      if (d.conversation_id) setConvId(d.conversation_id);
       setMsgs((m) => [...m, { role: "assistant", text: d.answer ?? "(응답 없음)" }]);
     } catch (err) {
       setMsgs((m) => [...m, { role: "assistant", text: "⚠️ 오류: " + err }]);

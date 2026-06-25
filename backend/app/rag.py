@@ -4,7 +4,7 @@ import os, re
 import numpy as np
 from google import genai
 
-EMBED_MODEL = os.environ.get("EMBED_MODEL", "text-embedding-004")
+EMBED_MODEL = os.environ.get("EMBED_MODEL", "gemini-embedding-001")
 
 _chunks: list[str] = []
 _matrix: np.ndarray | None = None  # (N, dim), L2 정규화됨
