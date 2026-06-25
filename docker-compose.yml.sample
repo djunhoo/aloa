@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  backend:                       # FastAPI (RAG + 로아 툴콜)
+    build:
+      context: .
+      dockerfile: ./compose/backend/Dockerfile
+    environment:
+      # ↓↓↓ 여기에 키를 직접 입력하세요 ↓↓↓
+      - GEMINI_API_KEY=여기에_제미나이_키          # 필수: https://aistudio.google.com/apikey
+      - LOSTARK_API_KEY=여기에_로아_키             # 선택: 캐릭터 조회 툴용 (없으면 비워도 됨)
+      - GEMINI_MODEL=gemini-2.0-flash
+      - EMBED_MODEL=text-embedding-004
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+    networks:
+      - aloa-network
+
+  frontend:                      # Next.js 챗 UI
+    build:
+      context: .
+      dockerfile: ./compose/frontend/Dockerfile
+    environment:
+      - NEXT_PUBLIC_API=http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - aloa-network
+
+networks:
+  aloa-network:

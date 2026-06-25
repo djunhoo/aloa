@@ -1,0 +1,16 @@
+# 실제 키가 들어가는 파일 — sample만 커밋
+docker-compose.yml
+backend/.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# node
+node_modules/
+.next/
+next-env.d.ts
+
+# os
+.DS_Store
